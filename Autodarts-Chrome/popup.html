@@ -1,0 +1,18 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><title>Autodarts Live</title>
+<style>
+*{box-sizing:border-box}body{margin:0;width:376px;background:#0b1521;color:#ebf5ff;font:15px system-ui;padding:18px}
+header,article{display:flex;align-items:center;justify-content:space-between}header{font-weight:bold;font-size:21px}
+small,label{font-size:13px;color:#acc3d6}section{border-radius:14px;background:#15273b;padding:14px;margin:14px 0}
+article{border-bottom:1px solid #354354;padding:8px 0;overflow-wrap:anywhere}strong{font-size:28px;padding-left:8px}
+b,#status{color:#60edd1}button,input{width:100%;margin-top:8px;border:0;border-radius:9px;padding:12px;font:bold 15px system-ui}
+button{background:#60edd1;color:#092334;cursor:pointer}input,#clear{background:#243850;color:white}
+p{margin:9px 0}#note{color:#ffd58c}#game{max-height:255px;overflow:auto}
+</style>
+<header>◎ Autodarts Live <small>0.2.0</small></header>
+<section id="game"></section>
+<b>Home Assistant</b><p id="status"></p>
+<label for="url">Geheime Webhook-Adresse im Heimnetz</label>
+<input id="url" type="password" placeholder="Adresse einfügen" autocomplete="off">
+<button id="test">Testen und verbinden</button>
+<button id="clear">Verbindung entfernen</button>
+<p id="note" role="status"></p><script src="popup.js"></script></html>
