@@ -1,3 +1,34 @@
+## Update 0.3.1 – 31.12.2026
+
+### Fehlerbehebungen
+
+- Fehlerhafte Anzeige des Match-Siegers bei X01 behoben.
+- Korrekte Spielerzuordnung bei wechselndem Startspieler
+  über mehrere Legs.
+- Unterscheidung zwischen festem Spielerindex und
+  aktueller Position in der Spielerliste.
+- Bereits korrekt ermittelter Match-Sieger bleibt bei
+  nachfolgenden Abschlussmeldungen erhalten.
+
+### Getestet
+
+- X01 mit zwei Spielern und mehreren Legs.
+- Wechselnder Startspieler.
+- Korrekte Anzeige des Leg- und Match-Siegers.
+- Erfolgreicher Praxistest mit Chrome und Home Assistant.
+
+### Update einer bestehenden Installation
+
+1. Dateien der Browser-Erweiterung ersetzen.
+2. chrome://extensions öffnen.
+3. Autodarts Live neu laden.
+4. Autodarts-Webseite aktualisieren.
+
+Die bestehende Webhook-Konfiguration bleibt erhalten.
+Ein Update der Home-Assistant-Integration oder des
+Dashboards ist für diese Fehlerbehebung nicht erforderlich.
+
+
 # Autodarts Live · 0.3.0 Testversion
 
 Diese inoffizielle Erweiterung verbindet eine laufende Partie auf play.autodarts.com mit Home Assistant im Heimnetz. Sie verwendet die internen Match-Nachrichten. Änderungen der Webseite können die Übertragung unterbrechen. Erweitert für X01, Cricket, Killer, Gotcha, Shanghai und Bermuda, zunächst ein Spieltab pro Chrome-Profil. Kein MQTT erforderlich.
