@@ -1,4 +1,5 @@
 const el=id=>document.getElementById(id);
+el('version').textContent = chrome.runtime.getManifest().version;
 function add(parent,tag,text){
  const child=document.createElement(tag);child.textContent=text;parent.append(child);return child;
 }

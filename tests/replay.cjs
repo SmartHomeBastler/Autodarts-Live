@@ -30,9 +30,21 @@ for(const name of ['worker','relay','capture'])vm.runInNewContext(fs.readFileSyn
      const state=data=>replay({channel:"autodarts.matches",topic:id+".state",data});
      if(sets)await state({...data,players:[...players].reverse(),scores:[{sets:0},{sets:1}],
        gameFinished:false,gameWinner:-1,finished:false,winner:-1});
+     if(!sets){
+       // The starter changes for leg two. A keeps match index 0 but now throws second.
+       data.players=[...players].reverse();
+       data.player=1;
+       data.gameWinner=1;
+       data.gameScores=[79,0];
+       data.scores=[{legs:0},{legs:2}];
+     }
      await state(data);
+     assert.equal(session.data.match.legWinner,"A");
+     assert.equal(session.data.match.matchWinner,"A");
+     assert.equal(session.data.match.winner,sets?0:1);
      await state(data);
      await replay({channel:"autodarts.matches",topic:id+".events",data:{id,event:"finish",body:data}});
+     assert.equal(session.data.match.matchWinner,"A");
    }
  }
  const data={id:'test',players:[{name:'A',index:0},{name:'B',index:1}],round:1,

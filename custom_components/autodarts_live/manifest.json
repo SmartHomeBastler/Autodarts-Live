@@ -1,5 +1,5 @@
 {
- "domain":"autodarts_live","name":"Autodarts Live","version":"2.0.0-beta.1",
+ "domain":"autodarts_live","name":"Autodarts Live","version":"2.1.0",
  "codeowners":["@SmartHomeBastler"],"config_flow":true,"dependencies":["webhook"],
  "documentation":"https://github.com/SmartHomeBastler/Autodarts-Live",
  "iot_class":"local_push","integration_type":"device"

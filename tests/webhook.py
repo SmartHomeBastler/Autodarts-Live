@@ -48,6 +48,7 @@ async def run():
   assert log[-2]["tie"] and not log[-2]["winner"] and log[-1] is None
   assert sum(e["match_id"]=="test" for _,e in events)==1
   assert [k for k,_ in events]==["autodarts_live_"+x for x in ("leg_won","match_ended","set_won","leg_won","match_ended","match_ended")]
+  assert events[0][1]["winner"] == events[1][1]["winner"] == "A"
   assert events[2][1]["winner"]==log[-8]["p1_name"]==log[-8]["match_winner"]
   assert log[-8]["p1_sets"]==2 and log[-8]["set_winner"]==log[-8]["match_winner"]
   async with ClientSession() as c:
