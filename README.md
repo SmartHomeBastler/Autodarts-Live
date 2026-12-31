@@ -30,11 +30,24 @@ Die Chrome-Erweiterung liest die Partie auf [play.autodarts.com](https://play.au
 
 ### 1 · Integration installieren
 
-**Mit HACS** — Öffne HACS und wähle im Menü **Benutzerdefinierte Repositories**. Füge die folgende Adresse als **Integration** hinzu. Suche anschließend nach **Autodarts Live**, lade die Integration herunter und starte Home Assistant neu.
+**Über den Marketplace ab Home Assistant 2026.11**
+
+1. Öffne als Administrator **Einstellungen → Marketplace**.
+2. Wähle oben rechts **Über Link hinzufügen** (*Add from link*). Verbinde bei Bedarf dein GitHub-Konto.
+3. Füge die folgende Adresse ein und bestätige mit **Hinzufügen**.
 
 ```text
 https://github.com/SmartHomeBastler/Autodarts-Live
 ```
+
+4. Öffne **Autodarts Live** im Marketplace und wähle **Installieren**. Wenn sich der Einrichtungsdialog öffnet, kannst du direkt den Gerätenamen vergeben.
+
+<details>
+<summary><b>Home Assistant bis 2026.10 mit HACS</b></summary>
+
+Füge die Adresse oben in HACS unter **Benutzerdefinierte Repositories** als **Integration** hinzu. Lade **Autodarts Live** herunter und starte Home Assistant neu. Auf diesen älteren Versionen verwendest du HACS auch für die Button Card und für Updates.
+
+</details>
 
 <details>
 <summary><b>Manuell installieren</b></summary>
@@ -47,7 +60,7 @@ https://github.com/SmartHomeBastler/Autodarts-Live
 
 ### 2 · Webhook einrichten
 
-Öffne Home Assistant am besten direkt am Dart-PC. Gehe zu **Einstellungen → Geräte & Dienste → Integration hinzufügen → Autodarts Live**. Gib deinem Board einen Namen, kopiere die vollständige Webhook-Adresse und schließe die Einrichtung ab.
+Öffne Home Assistant am besten direkt am Dart-PC. Falls der Einrichtungsdialog noch nicht geöffnet ist, gehe zu **Einstellungen → Geräte & Dienste → Integration hinzufügen → Autodarts Live**. Gib deinem Board einen Namen, kopiere die vollständige Webhook-Adresse und schließe die Einrichtung ab.
 
 > [!IMPORTANT]
 > Die Webhook-Adresse ist geheim. Blende sie in Screenshots, Videos und Protokollen aus. Du findest sie später über **Konfigurieren** wieder. Eine Portfreigabe ist nicht erforderlich.
@@ -75,7 +88,7 @@ Die Karte wechselt mit dem Spiel automatisch die Ansicht. Für die Spielerübers
 | **Shanghai** | Rundenziel und Shanghai-Wertung |
 | **Bermuda** | Rundenziel und Punktehalbierung |
 
-Installiere [Button Card](https://github.com/custom-cards/button-card) über HACS. Füge im Dashboard eine **manuelle Karte** hinzu und kopiere den [kompletten YAML-Code](https://raw.githubusercontent.com/SmartHomeBastler/Autodarts-Live/main/dashboard/Autodarts-Live.yaml) hinein. Passe oben nur den Abschnitt `variables` an.
+Installiere [Button Card](https://github.com/custom-cards/button-card) über den **Marketplace**. Füge im Dashboard eine **manuelle Karte** hinzu und kopiere den [kompletten YAML-Code](https://raw.githubusercontent.com/SmartHomeBastler/Autodarts-Live/main/dashboard/Autodarts-Live.yaml) hinein. Passe oben nur den Abschnitt `variables` an.
 
 ```yaml
 variables:
@@ -117,7 +130,7 @@ Die Ereignisse enthalten `entry_id`, `match_id`, `turn_id`, `mode`, `leg`, `set`
 
 **Wenn du bereits spielst, behalte den Integrationseintrag und den Chrome-Ordner.** So kannst du deine Webhook-Adresse weiterverwenden.
 
-- **Home Assistant** · Erstelle vor dem Update ein Backup. Aktualisiere über HACS oder ersetze nur `custom_components/autodarts_live` und starte Home Assistant neu. Bei Bedarf findest du hier [Version 1.0.0](https://github.com/SmartHomeBastler/Autodarts-Live/releases/tag/v1.0.0).
+- **Home Assistant** · Erstelle vor dem Update ein Backup. Installiere Updates über den **Marketplace**. Bei manueller Installation ersetze nur `custom_components/autodarts_live` und starte Home Assistant neu. Bei Bedarf findest du hier [Version 1.0.0](https://github.com/SmartHomeBastler/Autodarts-Live/releases/tag/v1.0.0).
 - **Chrome** · Ersetze die Dateien im bisherigen Erweiterungsordner. Lade zuerst die Erweiterung unter `chrome://extensions` und danach die Spielseite neu. [Details zum Chrome-Update](Autodarts-Chrome/Anleitung.md)
 - **Dashboard** · Ersetze den YAML-Code manuell und übernimm deine bisherigen Einstellungen. Ein Update der Integration ändert die Karte nicht.
 
