@@ -4,7 +4,7 @@ from aiohttp import web
 from homeassistant.components import webhook
 from homeassistant.core import callback
 from homeassistant.helpers.entity import Entity
-from .model import clean
+from .model import clean, transitions
 
 DOMAIN = "autodarts_live"
 PLATFORMS = ["sensor","binary_sensor"]
@@ -18,6 +18,7 @@ class Board:
         self.data={}
         self.online=False
         self.add_players=None
+        self.seen = {}
 
     @callback
     def update(self, data=None):
@@ -37,10 +38,25 @@ class Board:
             if request.content_length is None or request.content_length>32768:
                 return web.Response(status=413)
             m=json.loads(await request.read())
+            json.dumps(m, allow_nan=False, ensure_ascii=False).encode("utf-8")
             if not isinstance(m,dict) or m.get("v")!=2:
                 raise ValueError
             if m.get("type")=="state":
-                self.update(clean(m))
+                data = clean(m)
+                events = list(transitions(self.data, data))
+                self.update(data)
+                for event, identity, winner in events:
+                    token = (data["match_id"], event, *identity)
+                    if not data["match_id"] or token in self.seen or hass is None:
+                        continue
+                    self.seen[token] = None
+                    if len(self.seen) > 512:
+                        del self.seen[next(iter(self.seen))]
+                    hass.bus.async_fire(f"{DOMAIN}_{event}", {
+                        "entry_id": self.entry.entry_id,
+                        "winner": winner,
+                        **{k: data[k] for k in ("match_id", "turn_id", "mode", "leg", "set", "tie")},
+                    })
             elif m.get("type")=="offline":
                 self.update()
             elif m.get("type")!="test":

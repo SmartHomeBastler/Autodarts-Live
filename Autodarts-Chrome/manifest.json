@@ -1,11 +1,40 @@
 {
- "manifest_version":3,"version":"0.2.0","name":"Autodarts Live",
- "description":"Live-Spielstand von play.autodarts.com an Home Assistant im Heimnetz senden.",
- "permissions":["storage"],"optional_host_permissions":["http://*/*","https://*/*"],
- "background":{"service_worker":"worker.js"},
- "action":{"default_popup":"popup.html"},
- "content_scripts":[
- {"matches":["https://play.autodarts.com/*"],"js":["relay.js"],"run_at":"document_start"},
- {"matches":["https://play.autodarts.com/*"],"js":["capture.js"],"world":"MAIN","run_at":"document_start"}
- ]
+  "manifest_version": 3,
+  "version": "0.3.0",
+  "name": "Autodarts Live",
+  "description": "Live-Spielstand von play.autodarts.com an Home Assistant im Heimnetz senden.",
+  "permissions": [
+    "storage"
+  ],
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://play.autodarts.com/*"
+      ],
+      "js": [
+        "relay.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://play.autodarts.com/*"
+      ],
+      "js": [
+        "capture.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start"
+    }
+  ]
 }

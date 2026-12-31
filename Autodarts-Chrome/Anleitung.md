@@ -1,6 +1,6 @@
-# Autodarts Live · 0.2.0 Testversion
+# Autodarts Live · 0.3.0 Testversion
 
-Diese inoffizielle Erweiterung verbindet eine laufende Partie auf play.autodarts.com mit Home Assistant im Heimnetz. Sie verwendet die internen Match-Nachrichten. Änderungen der Webseite können die Übertragung unterbrechen. Entwickelt für X01, zunächst ein Spieltab pro Chrome-Profil. Kein MQTT erforderlich.
+Diese inoffizielle Erweiterung verbindet eine laufende Partie auf play.autodarts.com mit Home Assistant im Heimnetz. Sie verwendet die internen Match-Nachrichten. Änderungen der Webseite können die Übertragung unterbrechen. Erweitert für X01, Cricket, Killer, Gotcha, Shanghai und Bermuda, zunächst ein Spieltab pro Chrome-Profil. Kein MQTT erforderlich.
 
 ## Home Assistant
 
@@ -28,3 +28,8 @@ Diese inoffizielle Erweiterung verbindet eine laufende Partie auf play.autodarts
 ## Entwicklungsstand
 
 Die Ordnerstruktur ist für ein eigenes HACS-Repository vorbereitet. Manuelle Installation für diesen Test. Simulierte Zustände mit lokaler HTTP-Übertragung getestet, noch keine Validierung in einem echten HA-System oder Chrome-Profil. Keine Verbindung zu einem offiziellen Autodarts-Support.
+
+## Update 0.3.0
+Dateien im bestehenden Erweiterungsordner ersetzen, unter chrome://extensions neu laden und Autodarts neu öffnen. Die gespeicherte Webhook-Adresse bleibt bei gleicher Erweiterungs-ID erhalten. Das bisherige Webhook-Protokoll v2 bleibt bestehen; neue Felder werden zusätzlich gesendet. Die HA-Integration ab 2.0.0-beta.1 wertet die neuen Felder aus.
+
+Leg-Sieger: gameFinished, gameWinner und legWinner. Match-Abschluss: matchEnded erst nach dem finish-Event, matchWinner und matchTie. Ereignisse anhand matchId, set, leg und turnId deduplizieren; Heartbeats wiederholen den Zustand. Set-Siege anhand der Änderung der Sets pro Spieler erkennen. Spielerwerte gehören zur aktuellen Arrayposition; index dient der stabilen Zuordnung. variantState und variantSettings enthalten die spielabhängigen Daten; target ist das aktuelle Trainingsziel. Partyspiele sind nicht enthalten. Live-Tests in Chrome und HA stehen aus.

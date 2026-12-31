@@ -1,6 +1,12 @@
-# Autodarts Live · 0.2.0 Testversion
+# Autodarts Live · 2.0.0-beta.1
 
-Diese inoffizielle Erweiterung verbindet eine laufende Partie auf play.autodarts.com mit Home Assistant im Heimnetz. Sie verwendet die internen Match-Nachrichten. Änderungen der Webseite können die Übertragung unterbrechen. Entwickelt für X01, zunächst ein Spieltab pro Chrome-Profil. Kein MQTT erforderlich.
+Diese inoffizielle Erweiterung verbindet eine laufende Partie auf play.autodarts.com mit Home Assistant im Heimnetz. Sie verwendet die internen Match-Nachrichten. Änderungen der Webseite können die Übertragung unterbrechen. Bitte nur einen Spieltab pro Chrome-Profil verwenden. Kein MQTT erforderlich.
+
+## Update von v1.0.0
+
+Diese Testversion liegt auf `main`. Das stabile Release v1.0.0 bleibt als Rückweg verfügbar. Vor dem Test ein Backup erstellen. Bei manueller Installation nur `custom_components/autodarts_live` durch den gleichnamigen Ordner aus dem [main-Archiv](https://github.com/SmartHomeBastler/Autodarts-Live/archive/refs/heads/main.zip) ersetzen und Home Assistant neu starten. Zum Zurückwechseln dasselbe mit dem Archiv von [v1.0.0](https://github.com/SmartHomeBastler/Autodarts-Live/releases/tag/v1.0.0) machen. Den Integrationseintrag behalten, damit Webhook und bisherige Entitäten erhalten bleiben.
+
+Für alle neuen Werte wird Chrome 0.3.0 benötigt. Wer diese Version bereits nutzt, kann sie behalten. Mit Chrome 0.2.0 funktionieren die bisherigen X01-Werte weiterhin.
 
 ## Home Assistant
 
@@ -25,6 +31,15 @@ Diese inoffizielle Erweiterung verbindet eine laufende Partie auf play.autodarts
 - Bei offener Seite sendet Chrome etwa alle 20 Sekunden den letzten Stand erneut. Nach 75 Sekunden ohne Empfang werden Spielwerte nicht verfügbar. Schlafende Tabs können das auslösen. Der Status bestätigt den Datenweg, nicht die Kamera oder die Aktualität des Servers. Bei abgebrochenem Spiel ohne Abschlussmeldung im selben Seitenpfad kann ein alter Stand verbleiben. Dann Spieltab neu laden.
 - Bei Problemen lokale HA-Adresse, Zertifikat, Netzwerkzugriff in Chrome und Installation prüfen. Bei „Integration nicht gefunden“ den Ordnerpfad prüfen und das Home-Assistant-Protokoll nach autodarts_live durchsuchen. Webhook-Schlüssel vor dem Teilen schwärzen.
 
-## Entwicklungsstand
+## Spielwerte und Automationen
 
-Die Ordnerstruktur ist für ein eigenes HACS-Repository vorbereitet. Manuelle Installation für diesen Test. Simulierte Zustände mit lokaler HTTP-Übertragung getestet, noch keine Validierung in einem echten HA-System oder Chrome-Profil. Keine Verbindung zu einem offiziellen Autodarts-Support.
+- X01, Cricket, Killer, Gotcha, Shanghai und Bermuda liefern die gemeinsamen Spielwerte, soweit Autodarts sie sendet. „Punktestand“ übernimmt den Spielwert aus gameScores. Bei X01 entspricht er dem Rest. Der Sensor „Spielmodus“ stellt variantState und variantSettings als Attribute bereit. Für Killer und Gotcha gibt es in dieser Beta nur gemeinsame Werte und diese Attribute.
+- Pro Spieler kommen Index, Punktestand, Legs, Sets und MPR (Marks pro Runde) hinzu. Die Spielerpositionen können wechseln. Der Index beginnt bei 0. „Spieleranzahl“ enthält die aktuelle Liste unter players.
+- Für Anzeigen stehen unter anderem „Aktiver Spieler“, „Punktestand“, „Checkout-Vorschlag“, „Würfe“, „Werfer der Aufnahme“, „Rundenziel“, „Shanghai erzielt“ und „Bermuda Punkte halbiert“ bereit. Die beiden Sonderwertungen beruhen auf den von Chrome erkannten Treffern bzw. einer negativen Aufnahme.
+- „Leg beendet“ folgt gameFinished. „Letzter Set-Sieger“ wird aus einem Anstieg der Sets beim selben Spielerindex ermittelt und bleibt bis zum nächsten Set-Sieg oder Spielwechsel erhalten. Ein bereits vor dem Empfang gewonnener Satz wird nicht rekonstruiert.
+- „Match beendet“, „Match-Sieger“ und „Unentschieden“ benötigen das separate finish-Ereignis. Fehlt es, kann bereits „Gewinner“ aus dem letzten Spielstand vorliegen.
+- Ereignisse für Automationen heißen `autodarts_live_leg_won`, `autodarts_live_set_won` und `autodarts_live_match_ended`. Datenfelder sind entry_id, match_id, turn_id, mode, leg, set, winner und tie. Die Integration merkt sich pro Board die letzten 512 Ereignisschlüssel im Arbeitsspeicher. Nach einem Neustart können Ereignisse erneut auftreten.
+
+## Teststand
+
+`python tests/webhook.py` benötigt Python mit aiohttp und Node.js 20 oder neuer. Der Test verwendet die Chrome-Skripte, einen lokalen HTTP-Server und simulierte Chrome- und Home-Assistant-Schnittstellen. X01 wurde zusätzlich mit aufgezeichneten Nachrichten geprüft. Die anderen fünf Varianten wurden simuliert. Ein Test im laufenden Home Assistant steht aus.

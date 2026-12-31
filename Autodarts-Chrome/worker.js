@@ -2,13 +2,29 @@ const local=chrome.storage.local, session=chrome.storage.session;
 const lock=local.setAccessLevel({accessLevel:'TRUSTED_CONTEXTS'});
 const safe=x=>typeof x==='string'?x.slice(0,100):'';
 const n=x=>Number.isFinite(x)?x:null;
+// Bound and sanitize variant data before sending it to HA.
+function clean(x,depth=0){
+ if(depth>6)return null;
+ if(x===null||typeof x==='boolean')return x;
+ if(typeof x==='number')return n(x);
+ if(typeof x==='string')return safe(x);
+ if(Array.isArray(x))return x.slice(0,64).map(v=>clean(v,depth+1));
+ if(x&&typeof x==='object')return Object.fromEntries(Object.entries(x).slice(0,64)
+   .filter(([k])=>!['__proto__','constructor','prototype'].includes(k))
+   .map(([k,v])=>[safe(k),clean(v,depth+1)]));
+ return null;
+}
 function state(d){
  if(!Array.isArray(d.players)||!d.players.length||d.players.length>32||!Array.isArray(d.throws))throw Error();
  const m={type:'state',v:2,finished:d.finished===true,bust:d.bust===true,
-   players:d.players.map(p=>({name:safe(p.name),guide:safe(p.guide),remaining:n(p.remaining),
+   players:d.players.map(p=>({name:safe(p.name),index:n(p.index),legs:n(p.legs),sets:n(p.sets),mpr:n(p.mpr),guide:safe(p.guide),remaining:n(p.remaining),
      average:n(p.average),checkout:n(p.checkout),darts:n(p.darts)})),throws:d.throws.slice(0,3).map(safe)};
  for(const k of ['mode','kind','out','board'])m[k]=safe(d[k]);
  for(const k of ['base','round','leg','set','turn','winner','active','thrower'])m[k]=n(d[k]);
+ for(const k of ['matchId','turnId','legWinner','matchWinner'])m[k]=safe(d[k]);
+ for(const k of ['gameWinner','legsTarget','setsTarget'])m[k]=n(d[k]);
+ for(const k of ['gameFinished','matchEnded','matchTie','shanghai','bermudaHalved'])m[k]=d[k]===true;
+ for(const k of ['variantState','variantSettings','target'])m[k]=clean(d[k]);
  return m;
 }
 async function post(url,m){

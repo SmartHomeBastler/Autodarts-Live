@@ -10,4 +10,7 @@ class Flag(Field,BinarySensorEntity):
 
 async def async_setup_entry(hass,entry,async_add_entities):
     async_add_entities([Flag(entry.runtime_data,k,n) for k,n in [
-        ("online","Live-Daten"),("playing","Spiel aktiv"),("bust","Überworfen")]])
+        ("online","Live-Daten"),("playing","Spiel aktiv"),("bust","Überworfen"),
+        ("leg_finished","Leg beendet"),("match_ended","Match beendet"),
+        ("tie","Unentschieden"),("shanghai","Shanghai erzielt"),
+        ("halved","Bermuda Punkte halbiert")]])
