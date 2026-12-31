@@ -1,4 +1,4 @@
-# Autodarts Live · 2.0.0-beta.1
+# Autodarts Live · 2.1.0
 
 Diese inoffizielle Erweiterung verbindet eine laufende Partie auf play.autodarts.com mit Home Assistant im Heimnetz. Sie verwendet die internen Match-Nachrichten. Änderungen der Webseite können die Übertragung unterbrechen. Bitte nur einen Spieltab pro Chrome-Profil verwenden. Kein MQTT erforderlich.
 
