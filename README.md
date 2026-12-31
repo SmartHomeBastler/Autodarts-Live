@@ -22,6 +22,27 @@ Für alle neuen Werte wird Chrome 0.3.0 benötigt. Wer diese Version bereits nut
 3. play.autodarts.com neu laden und ein X01-Spiel starten. Der Verbindungstest erzeugt keine Spieldaten. Erst nach einer Match-Nachricht wird „Live-Daten“ aktiv. Das Popup darf geschlossen bleiben.
 4. In Home Assistant das neue Gerät öffnen. Nach T20 aus 501 sollte der Rest 441 betragen. Beim Wechsel den aktiven Spieler und beim Finish den Gewinner prüfen. Die zweite Spielerposition bleibt bei Einzelspielen nicht verfügbar.
 
+## Dashboard-Karte 1.5.3
+
+[**YAML-Code öffnen**](dashboard/Autodarts-Live.yaml) · [Rohdatei anzeigen](https://raw.githubusercontent.com/SmartHomeBastler/Autodarts-Live/main/dashboard/Autodarts-Live.yaml)
+
+Die Karte wechselt automatisch zwischen X01, Cricket, Killer, Gotcha, Shanghai und Bermuda. Cricket zeigt die Treffer auf 20 bis 15 und Bull. Bei Killer kennzeichnet ein Totenkopf den Killer-Status. Bei den Spielen mit seitlicher Rangliste finden bis zu sechs Spieler ohne Scrollen in der Liste Platz.
+
+### Einrichtung
+
+1. Für alle Spielansichten die Integration ab 2.0.0-beta.1 und die Chrome-Erweiterung 0.3.0 verwenden. Zusätzlich [Button Card](https://github.com/custom-cards/button-card) über HACS installieren.
+2. In Home Assistant das Dashboard bearbeiten und eine manuelle Karte hinzufügen. Die komplette YAML-Datei in den Karteneditor kopieren. Für die Spielerübersicht möglichst die volle Breite der Ansicht nutzen.
+3. Die Beispielwerte unter `variables` anpassen und die Karte speichern.
+
+| Einstellung | Beispiel | Bedeutung |
+| --- | --- | --- |
+| `device` | `dartzimmer` | Gemeinsamer Teil der Entitäts-IDs. Bei `binary_sensor.dartzimmer_spiel_aktiv` ist das `dartzimmer`. Alle Autodarts-Entitäten müssen denselben Präfix verwenden. |
+| `fullscreen` | `switch.tablet_vollbild` | Entitäts-ID des eigenen Vollbildschalters. Dieser Schalter wird separat eingerichtet. |
+| `navigation` | `/lovelace/0` | Ziel beim Antippen des Autodarts-Logos. |
+| `winner_seconds` | `30` | Anzeigedauer der Gewinneranimation in Sekunden. |
+
+Die Karte hat eine eigene Versionsnummer. Bei einem Update der Integration bleibt der im Dashboard eingefügte YAML-Code unverändert.
+
 ## Betrieb und Datenschutz
 
 - Die Webhook-Adresse ist ein Passwort. Nicht veröffentlichen. Nur eine vom Dart-PC erreichbare lokale Adresse verwenden. Wenn der vorgeschlagene Host nicht stimmt, nur den Teil vor /api/webhook/ anpassen. Möglichst HTTPS mit gültigem Zertifikat verwenden. HTTP überträgt die Adresse und Spieldaten im Klartext. Keine Portfreigabe einrichten.

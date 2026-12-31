@@ -1,0 +1,312 @@
+type: custom:button-card
+
+# ==========================================
+# EINSTELLUNGEN
+# ==========================================
+variables:
+  # Gemeinsamer Teil der IDs ohne binary_sensor. und ohne _spiel_aktiv
+  device: dartzimmer
+  fullscreen: switch.tablet_vollbild
+  navigation: /lovelace/0
+  winner_seconds: 30
+
+# ==========================================
+# AB HIER NICHTS MEHR ÄNDERN
+# ==========================================
+entity: |
+  [[[
+    return `binary_sensor.${variables.device}_spiel_aktiv`;
+  ]]]
+triggers_update: all
+show_name: false
+show_icon: false
+show_state: false
+tap_action:
+  action: none
+hold_action:
+  action: none
+styles:
+  card:
+    - padding: 24px
+    - border-radius: 28px
+    - box-sizing: border-box
+    - background: radial-gradient(circle at top left, rgba(var(--rgb-primary-color),0.30), transparent 36%), linear-gradient(145deg,#121212,#030303)
+    - box-shadow: 0 12px 34px rgba(0,0,0,0.42)
+    - border: 1px solid rgba(255,255,255,0.10)
+    - overflow: hidden
+    - color: white
+  grid:
+    - grid-template-areas: '"header info fullscreen" "display display display"'
+    - grid-template-columns: minmax(0,1fr) minmax(0,1fr) 180px
+    - grid-template-rows: 86px 1fr
+    - gap: 16px
+  custom_fields:
+    header:
+      - width: 100%
+    info:
+      - width: 100%
+    fullscreen:
+      - width: 100%
+    display:
+      - width: 100%
+      - min-width: 0
+extra_styles: |
+  .ck-line {display:grid;grid-template-columns:clamp(115px,15vw,200px) repeat(var(--cols),minmax(0,1fr)) clamp(58px,7vw,100px);align-items:center;text-align:center;padding:9px 5px;border-radius:13px;border:1px solid #ffffff14;background:#ffffff09;margin-bottom:6px}
+  .ck-line.ad-current {background:rgba(var(--rgb-primary-color),.17);border-color:var(--primary-color)}
+  .ck-head {position:sticky;top:0;background:#14181e;z-index:1;font-size:clamp(22px,2.4vw,40px);line-height:1.12}
+  .ck-head b:last-of-type {font-size:.8em}
+  .ck-name {display:grid;text-align:left;padding-left:6px;gap:4px;font-size:clamp(14px,1.6vw,23px)}
+  .ck-name b {overflow:hidden;text-overflow:ellipsis}
+  .ck-name small {opacity:.75}
+  .ck-score {font-size:clamp(22px,3vw,40px)}
+  .ck-stack {display:grid;grid-template-columns:100%;gap:4px;justify-items:center}
+  .ck-stack i {width:min(76%,160px);height:clamp(12px,1.2vw,22px);border-radius:4px;background:#414751;box-sizing:border-box}
+  .ck-stack .missing {background:transparent;border:1px solid #ffffff21}
+  .ck-stack .hit {background:#facc15}
+  .ck-stack .closed {background:#4ade80}
+  @keyframes dartRotate { to { transform: rotate(360deg); } }
+  .ad-game {display:grid;grid-template-rows:1fr auto auto;gap:14px;align-items:center;font-variant-numeric:tabular-nums}
+  .ad-panels {display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center;min-width:0}
+  .ad-player,.ad-row span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%;font-weight:900}
+  .ad-player {font-size:clamp(22px,3.5vw,44px);margin-bottom:14px}
+  .ad-main {font-size:clamp(48px,11vh,110px);font-weight:950;line-height:1.1;color:var(--primary-color)}
+  .ad-game strong {font-size:clamp(20px,3vw,34px)}
+  .ad-note {color:#ffd47c;font-weight:700;margin-top:6px}
+  .ad-list {min-width:0;max-height:clamp(180px,40vh,360px);overflow-y:auto;text-align:left}
+  .ad-list.ad-fit {max-height:none;overflow:visible;padding-bottom:6px}
+  .ad-row {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;background:#ffffff0b;border:1px solid #ffffff14;margin-top:6px;padding:10px;border-radius:12px;font-size:clamp(16px,2vw,24px)}
+  .ad-killer-name {display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+  .ad-killer-name span {min-width:0}
+  .ad-killer-badge {display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:8px;background:#501822;color:#ffb4bc;border:1px solid #fe6478;font-size:clamp(12px,1.05vw,17px);line-height:1;font-weight:900;letter-spacing:1px}
+  .ad-killer-badge svg {display:block;width:4.85em;height:auto;flex:none;filter:drop-shadow(0 2px 0 #b91933)}
+  .ad-killer-badge ha-icon {--mdc-icon-size:1.35em;color:#ff8797}
+  .ad-player.ad-killer-name {justify-content:center;gap:12px}
+  .ad-player .ad-killer-badge {font-size:clamp(15px,1.6vw,23px)}
+  .ad-row small {opacity:.78}
+  .ad-current {background:rgba(var(--rgb-primary-color),.2);border-color:var(--primary-color)}
+  @media(max-width:680px){.ad-panels {grid-template-columns:minmax(0,1fr)}}
+  @keyframes dartPulse { 50% { opacity: .4; } }
+  @keyframes confettiFall { from { transform: translateY(-30px) rotate(0deg); } to { transform: translateY(560px) rotate(720deg); } }
+  @keyframes trophyGlow { 50% { filter: drop-shadow(0 0 25px #ffd700); transform: scale(1.08); } }
+  .dart-ring { transform-origin: 150px 150px; animation: dartRotate 8s linear infinite; }
+  .dart-bull { animation: dartPulse 2.5s ease-in-out infinite; }
+  .ad-label { font-size: 13px; font-weight: 800; letter-spacing: 2px; opacity: .65; }
+  .ad-stat { display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:0; }
+  .ad-confetti { position:absolute; top:-20px; width:8px; height:14px; animation:confettiFall 4s linear infinite; pointer-events:none; }
+  .ad-trophy { animation:trophyGlow 2s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .dart-ring,.dart-bull,.ad-confetti,.ad-trophy { animation:none; } .ad-confetti { display:none; } }
+custom_fields:
+  header:
+    card:
+      type: custom:button-card
+      show_name: true
+      show_icon: true
+      name: Autodarts Live
+      icon: mdi:bullseye-arrow
+      tap_action:
+        action: navigate
+        navigation_path: '[[[ return variables.navigation; ]]]'
+      styles:
+        card:
+          - background: transparent
+          - border: none
+          - box-shadow: none
+          - padding: 0
+        grid:
+          - grid-template-areas: '"i n"'
+          - grid-template-columns: 58px 1fr
+        icon:
+          - width: 36px
+          - color: var(--primary-color)
+        img_cell:
+          - background: rgba(var(--rgb-primary-color),0.16)
+          - border-radius: 18px
+          - height: 58px
+        name:
+          - font-size: clamp(16px,2.4vw,30px)
+          - font-weight: 900
+          - white-space: normal
+  info: |
+    [[[
+      const ref=entity?.entity_id?.match(/^binary_sensor\.(.+_)spiel_aktiv$/);
+      if(!ref) return 'Bitte die Referenz für „Spiel aktiv“ prüfen.';
+      const prefix='sensor.'+ref[1];
+      const get = k => { const v=states[prefix+k]?.state; return !v || ['unknown','unavailable'].includes(v) ? '' : v; };
+      const esc = v => String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const connected=states['binary_'+prefix+'live_daten']?.state==='on';
+      const active=entity.state==='on';
+      if(!connected || !active) return `<div style="font-size:18px;font-weight:900;color:${connected?'#4ade80':'#f59e0b'}">● ${connected?'BEREIT':'OFFLINE'}</div>`;
+      const mode=get('spielmodus'), game=mode==='X01'?get('startpunkte')||mode:mode;
+      return `<div style="font-size:clamp(15px,2.4vw,27px);font-weight:900;color:var(--primary-color)">${esc([game,mode==='X01'&&get('out_modus')?get('out_modus')+' Out':''].filter(Boolean).join(' · '))}</div><div style="margin-top:8px;font-weight:700;opacity:.75">${esc(get('spieleranzahl')||'–')} Spieler · Runde ${esc(get('runde')||'–')}</div>`;
+    ]]]
+  fullscreen:
+    card:
+      type: custom:button-card
+      entity: '[[[ return variables.fullscreen; ]]]'
+      name: Vollbild
+      icon: mdi:fullscreen
+      show_state: true
+      tap_action:
+        action: toggle
+      hold_action:
+        action: more-info
+      state_display: |
+        [[[
+          const status = states[variables.fullscreen]?.state;
+          return status === 'on' ? 'Ein' : status === 'off' ? 'Aus' : '–';
+        ]]]
+      styles:
+        card:
+          - height: 86px
+          - border-radius: 24px
+          - padding: 12px
+          - background: rgba(255,255,255,0.045)
+          - border: 1px solid rgba(255,255,255,0.10)
+          - box-shadow: none
+        grid:
+          - grid-template-areas: '"i n" "i s"'
+          - grid-template-columns: 48px 1fr
+        icon:
+          - width: 36px
+          - color: var(--primary-color)
+        name:
+          - font-size: 13px
+          - font-weight: 800
+          - text-transform: uppercase
+        state:
+          - font-size: 26px
+          - font-weight: 900
+      state:
+        - value: 'on'
+          styles:
+            card:
+              - background: rgba(var(--rgb-primary-color),0.22)
+              - border: 1px solid var(--primary-color)
+  display: |
+    [[[
+      const ref=entity?.entity_id?.match(/^binary_sensor\.(.+_)spiel_aktiv$/);
+      if(!ref) return 'Bitte die Referenz für „Spiel aktiv“ prüfen.';
+      const prefix='sensor.'+ref[1];
+      const get=k=>{const v=states[prefix+k]?.state;return !v||['unknown','unavailable'].includes(v)?'':v;};
+      const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const norm=v=>String(v).trim().toUpperCase();
+      const connected=states['binary_'+prefix+'live_daten']?.state==='on';
+      const active=entity.state==='on';
+      const winner=get('gewinner'), player=get('aktiver_spieler');
+      const height='clamp(300px, calc(100vh - 230px), 540px)';
+      const index=name=>Array.from({length:6},(_,i)=>i+1).find(i=>name&&norm(get(`spieler_${i}_name`))===norm(name));
+      const stat=(name,key)=>{const i=index(name);return i?get(`spieler_${i}_${key}`):'';};
+      const avg=name=>{const v=stat(name,'average');return v!==''&&Number.isFinite(Number(v))?Number(v).toFixed(2):'–';};
+      const now=Date.now();
+      // Remember an observed active game on this card instance only.
+      const mem=this._adLiveMemory||(this._adLiveMemory={active:false,ended:0,timer:null});
+      if(!connected){mem.active=false;mem.ended=0;clearTimeout(mem.timer);mem.timer=null;}
+      else if(active){mem.active=true;mem.ended=0;clearTimeout(mem.timer);mem.timer=null;}
+      else if(entity.state==='off'&&mem.active){mem.active=false;mem.ended=now;clearTimeout(mem.timer);mem.timer=setTimeout(()=>{mem.ended=0;this.requestUpdate();},Math.max(1,Number(variables.winner_seconds)||30)*1000);}
+      const celebrating=connected&&!active&&winner&&mem.ended&&now-mem.ended<Math.max(1,Number(variables.winner_seconds)||30)*1000;
+      if(celebrating){
+        const colors=['#ffd700','#fff','#49afff','#4ade80','#f472b6'];
+        const confetti=Array.from({length:40},(_,i)=>`<span class="ad-confetti" style="left:${(i*37)%100}%;background:${colors[i%5]};animation-delay:-${(i%13)*.31}s;animation-duration:${3+i%4}s"></span>`).join('');
+        if(get('spielmodus')!=='X01') return `<div style="height:${height};position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(ellipse,#59400055,transparent 70%);border-radius:22px">${confetti}<ha-icon class="ad-trophy" icon="mdi:trophy" style="width:clamp(65px,16vh,120px);height:clamp(65px,16vh,120px);color:#ffd700;filter:drop-shadow(0 0 15px #ffd700)"></ha-icon><div class="ad-label" style="color:#ffd700">GEWINNER · GRATULATION!</div><div style="font-size:clamp(30px,7vw,80px);font-weight:950;color:#ffd700;max-width:100%;overflow:hidden;text-overflow:ellipsis">${esc(norm(winner))}</div></div>`;
+        return `<div style="height:${height};position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(ellipse,#59400055,transparent 70%);border-radius:22px">${confetti}<ha-icon class="ad-trophy" icon="mdi:trophy" style="width:clamp(65px,16vh,120px);height:clamp(65px,16vh,120px);color:#ffd700;filter:drop-shadow(0 0 15px #ffd700)"></ha-icon><div class="ad-label" style="color:#ffd700">GEWINNER · GRATULATION!</div><div style="font-size:clamp(30px,7vw,80px);font-weight:950;color:#ffd700;max-width:100%;overflow:hidden;text-overflow:ellipsis">${esc(norm(winner))}</div><div style="display:flex;gap:40px"><div class="ad-stat"><div class="ad-label">AVERAGE</div><div style="font-size:clamp(24px,4vw,48px);font-weight:900">${avg(winner)}</div></div><div class="ad-stat"><div class="ad-label">PFEILE</div><div style="font-size:clamp(24px,4vw,48px);font-weight:900">${esc(stat(winner,'pfeile')||'–')}</div></div></div></div>`;
+      }
+      if(!active||!connected){
+        const numbers=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+        const point=(r,a)=>[150+r*Math.cos(a),150+r*Math.sin(a)];let segments='';
+        for(let i=0;i<20;i++){
+          const a=-Math.PI/2+(i-.5)*Math.PI/10,b=a+Math.PI/10;
+          for(const [r1,r2,color] of [[10,65,i%2?'#c5bca4':'#202326'],[65,73,i%2?'#26794c':'#ad3039'],[73,105,i%2?'#c5bca4':'#202326'],[105,113,i%2?'#26794c':'#ad3039']]){
+            const p=point(r1,a),q=point(r2,a),r=point(r2,b),s=point(r1,b);
+            segments+=`<path d="M${p} L${q} A${r2},${r2} 0 0 1 ${r} L${s} A${r1},${r1} 0 0 0 ${p} Z" fill="${color}" stroke="#777" stroke-width=".5"/>`;
+          }
+          const p=point(122,(a+b)/2);segments+=`<text x="${p[0]}" y="${p[1]+4}" fill="white" text-anchor="middle" font-size="11" font-weight="700">${numbers[i]}</text>`;
+        }
+        return `<div style="height:${height};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden"><svg viewBox="0 0 300 300" style="width:clamp(160px,35vh,300px);max-height:60%;flex-shrink:1"><circle cx="150" cy="150" r="137" fill="#090a0b" stroke="#333" stroke-width="2"/>${segments}<circle cx="150" cy="150" r="129" fill="none" stroke="#333" stroke-width="3"/><g class="dart-ring"><circle cx="150" cy="150" r="136" fill="none" stroke="var(--primary-color)" stroke-width="4" stroke-dasharray="150 705" stroke-linecap="round" style="filter:drop-shadow(0 0 8px var(--primary-color))"/></g><circle cx="150" cy="150" r="10" fill="#297d49"/><circle class="dart-bull" cx="150" cy="150" r="5" fill="#e24d52"/></svg><div style="font-size:clamp(25px,4vw,48px);font-weight:950;letter-spacing:3px">AUTODARTS <span style="color:var(--primary-color)">LIVE</span></div><div style="font-size:15px;font-weight:800;letter-spacing:4px;color:${connected?'#aaa':'#f59e0b'}">${connected?'READY TO PLAY':'VERBINDUNG UNTERBROCHEN'}</div></div>`;
+      }
+      const same=player&&norm(player)===norm(get('werfer_der_aufnahme'));
+      const score=same?get('aufnahme')||'0':'0';
+      const busted=states['binary_'+prefix+'uberworfen']?.state==='on'&&same;
+      const checkout=get('checkout_vorschlag');
+      const throws=[1,2,3].map(i=>{const v=same?get('pfeil_'+i)||'–':'–';const color=v.startsWith('T')?'#4ade80':v.startsWith('D')?'#60a5fa':v==='–'?'#666':'white';return `<div class="ad-stat" style="border-radius:22px;background:#ffffff0f;border:1px solid #ffffff1a;padding:8px"><div class="ad-label">WURF ${i}</div><div style="font-size:clamp(30px,6vw,72px);font-weight:950;line-height:1.1;color:${color}">${esc(v)}</div></div>`;}).join('');
+      const mode=get('spielmodus');
+      if (mode && mode!=='X01') {
+        const attr=k=>states[prefix+k]?.attributes||{};
+        const st=attr('spielmodus').variantState||{}, cfg=attr('spielmodus').variantSettings||{};
+        const list=attr('spieleranzahl').players;
+        const ps=Array.isArray(list)?list:[];
+        const ai=get('aktiver_spieler_index');
+        const pos=ps.findIndex(p=>ai!==''?String(p.index)===ai:norm(p.name)===norm(player));
+        const me=ps[pos]||{}, points=p=>p.points??p.remaining;
+        const value=x=>x==null||x===''||typeof x==='object'?'–':esc(x);
+        const flag=k=>same&&states['binary_'+prefix+k]?.state==='on';
+        const target=get('rundenziel')||st.targets?.[Number(get('runde'))-1];
+        const killer=mode==='Killer', gotcha=mode==='Gotcha', cricket=mode==='Cricket';
+        const lives=i=>st.lives?.[i], out=i=>st.eliminated?.[i]===true;
+        const required=Number(cfg.livesRequired);
+        const threshold=Number.isInteger(required)&&required>0?required:3;
+        const isKiller=i=>killer && i>=0 && !out(i) && Number(lives(i))>=threshold;
+        const badge='<span class="ad-killer-badge"><ha-icon icon="mdi:skull" aria-hidden="true"></ha-icon><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 30" width="116" height="30" role="img" aria-label="KILLER"><title>KILLER</title><path fill="#fff3dc" fill-rule="evenodd" transform="translate(6 1) skewX(-11)" d="M0 0H7V10L13 0H21L12 14L18 28H10L7 19V28H0Z M23 0H30V28H23Z M33 0H40V22H49L47 28H33Z M51 0H58V22H67L65 28H51Z M69 0H87L85 6H76V11H84L82 17H76V22H86L84 28H69Z M89 0H105L109 4V14L104 18L109 28H101L97 19H96V28H89Z M96 6V13H100L102 11V6Z"/></svg></span>';
+        const mpr=p=>Number.isFinite(p.mpr)?p.mpr.toFixed(2).replace('.',','):'–';
+        const pts=points(me)??get('punktestand');
+        let big=value(pts), label='PUNKTE', side='', note='';
+        if(killer){
+          big=value(st.numbers?.[pos]); label='DEINE ZAHL';
+          side=out(pos)?'AUSGESCHIEDEN':value(lives(pos))+' LEBEN';
+          if(!isKiller(pos) && !out(pos)) note='Killer ab '+threshold+' Leben';
+        } else if(gotcha){
+          side='ZIEL '+value(cfg.targetScore);
+          if(Number.isFinite(cfg.targetScore)&&Number.isFinite(pts)) note='Differenz zum Ziel · '+value(cfg.targetScore-pts);
+          if(busted) note='ÜBERWORFEN';
+        } else if(mode==='Shanghai'||mode==='Bermuda'){
+          label='RUNDENZIEL'; big=value(target?.name??target?.number??target); side=value(pts)+' PUNKTE';
+          if(mode==='Shanghai'&&flag('shanghai_erzielt')) note='SHANGHAI!';
+          if(mode==='Bermuda'&&flag('bermuda_punkte_halbiert')) note='PUNKTE HALBIERT';
+        }
+        if(cricket){
+          const seg=st.segments||{};
+          const fields=[20,19,18,17,16,15,25];
+          const title=n=>n===25?'Bull':n;
+          const available=n=>Array.isArray(seg[n]);
+          const heads=fields.map(n=>`<b style="opacity:${available(n)?1:.38}">${title(n)}</b>`).join('');
+          const tiles=ps.map((p,i)=>{
+            const marks=fields.map(n=>{
+              const x=seg[n]?.[i];
+              const count=Number.isInteger(x)&&x>=0?Math.min(3,x):null;
+              const desc=count===null?'Keine Daten':count+' von 3';
+              const cells=[3,2,1].map(j=>`<i class="${count===null?'missing':count===3?'closed':j<=count?'hit':'open'}"></i>`).join('');
+              return `<div class="ck-stack" role="img" aria-label="${title(n)} · ${desc}">${cells}</div>`;
+            }).join('');
+            return `<div class="ck-line ${i===pos?'ad-current':''}"><div class="ck-name"><b>${i===pos?'▸ ':''}${esc(norm(p.name))}</b><small>${mpr(p)} MPR</small></div>${marks}<b class="ck-score">${value(points(p))}</b></div>`;
+          }).join('');
+          const ready=fields.some(n=>available(n)&&seg[n].some(Number.isInteger));
+          return `<div class="ad-game" style="min-height:${height}">
+            <div style="overflow:auto;max-height:46vh;min-width:0">
+              <div class="ck-table" style="--cols:${fields.length};min-width:${200+fields.length*22}px">
+                <div class="ck-line ck-head"><span class="ad-label">SPIELER</span>${heads}<span class="ad-label">PKT</span></div>
+                ${tiles}
+              </div>
+              ${ready&&ps.length?'':'<div class="ad-note">Warte auf Cricket-Trefferstände …</div>'}
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">${throws}</div>
+            <div><span class="ad-label">AUFNAHME</span> <b style="font-size:26px">${esc(score)}</b></div>
+          </div>`;
+        }
+        const rows=ps.map((p,i)=>{
+          const extra=killer?(out(i)?'AUS':value(lives(i))+' ♥'):'';
+          const n=killer?'Nr. '+value(st.numbers?.[i]):value(points(p));
+          const nameTag='<span>'+esc(norm(p.name))+'</span>';
+          const identity=isKiller(i)?'<div class="ad-killer-name">'+nameTag+badge+'</div>':nameTag;
+          return `<div class="ad-row ${i===pos?'ad-current':''}">${identity}<small>${extra}</small><b>${n}</b></div>`;
+        }).join('');
+        return `<div class="ad-game" style="min-height:${height}">
+          <div class="ad-panels"><div class="ad-stat">
+            ${isKiller(pos)?'<div class="ad-player ad-killer-name"><span>'+esc(norm(player))+'</span>'+badge+'</div>':'<div class="ad-player">'+esc(norm(player)||'–')+'</div>'}
+            <div class="ad-label">${label}</div><div class="ad-main">${big}</div>
+            <strong>${side}</strong><div class="ad-note">${note}</div>
+          </div><div class="ad-list${ps.length<=6?' ad-fit':''}"><div class="ad-label">SPIELSTAND</div>${rows||'Warte auf Spielerdaten …'}</div></div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">${throws}</div>
+          <div><span class="ad-label">AUFNAHME</span> <b style="font-size:26px">${esc(score)}</b></div>
+        </div>`;
+      }
+      return `<div style="height:${height};display:grid;grid-template-rows:minmax(0,1fr) minmax(0,.65fr) 28px minmax(0,.5fr);gap:12px;overflow:hidden"><div class="ad-stat"><div class="ad-label">AKTIVER SPIELER</div><div style="font-size:clamp(22px,4vw,48px);font-weight:950;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis">${esc(norm(player)||'–')}</div><div style="display:grid;grid-template-columns:1fr 1.5fr 1fr;align-items:center;width:100%"><div></div><div class="ad-stat"><div style="font-size:clamp(52px,13vh,125px);font-weight:950;line-height:.95;color:${busted?'#ef4444':'var(--primary-color)'};text-shadow:0 0 30px rgba(var(--rgb-primary-color),.5)">${esc(get('restpunkte')||'–')}</div><div class="ad-label">${busted?'ÜBERWORFEN':'RESTPUNKTE'}</div></div><div class="ad-stat"><div style="font-size:clamp(22px,4vw,48px);font-weight:900">${avg(player)}</div><div class="ad-label">AVERAGE</div></div></div></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">${throws}</div><div style="display:flex;justify-content:center;align-items:center;gap:12px"><span class="ad-label">${Number(score)===180?'MAXIMUM!':'AUFNAHME'}</span><span style="font-size:26px;font-weight:950;color:${Number(score)===180?'#fbbf24':'white'}">${esc(score)}</span></div><div class="ad-stat" style="border-radius:22px;background:${checkout&&!busted?'#22c55e1f':'#ffffff06'};border:1px solid ${checkout&&!busted?'#4ade8073':'#ffffff10'}"><div class="ad-label">CHECKOUT-VORSCHLAG</div><div style="font-size:clamp(22px,5vw,52px);font-weight:950;color:#4ade80">${checkout&&!busted?esc(checkout.trim().split(/\s+/).join(' · ')):'–'}</div></div></div>`;
+    ]]]
