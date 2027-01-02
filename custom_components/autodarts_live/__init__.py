@@ -96,18 +96,25 @@ class Field(Entity):
 
 async def async_setup_entry(hass,entry):
     from .lighting import setup
+    from . import panel
     board=Board(entry)
     board.engine = await setup(hass, entry)
     entry.runtime_data=board
     await hass.config_entries.async_forward_entry_setups(entry,PLATFORMS)
+    for key in ("online", "playing"):
+        if flag := board.fields.get(key):
+            flag.async_write_ha_state()
     webhook.async_register(hass,DOMAIN,entry.title,entry.data["key"],board.receive,
                            local_only=True,allowed_methods=["POST"])
+    await panel.async_add(hass, entry.entry_id)
     return True
 
 
 async def async_unload_entry(hass,entry):
     if not await hass.config_entries.async_unload_platforms(entry,PLATFORMS):
         return False
+    from . import panel
+    await panel.async_remove(hass, entry.entry_id)
     await entry.runtime_data.engine.close()
     webhook.async_unregister(hass,entry.data["key"])
     if entry.runtime_data.timer:

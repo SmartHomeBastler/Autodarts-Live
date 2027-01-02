@@ -12,11 +12,11 @@ with sync_playwright() as pw:
     p.set_default_timeout(2200)
     errors = []
     p.on("pageerror", lambda e: errors.append(str(e)))
-    p.add_script_tag(path="dashboard/shb-autodarts-live.js")
+    p.add_script_tag(path="custom_components/autodarts_live/frontend/panel.js")
     p.evaluate("""()=>{
-    window.card=document.createElement('shb-autodarts-live')
+    window.card=document.createElement('shb-autodarts-live-panel')
     document.body.append(card)
-    card.setConfig({})
+    card.narrow=true
     card.requestFullscreen=()=>Promise.reject(Error('denied'))
     let rules=[]
     window.update=(mode,reset=false)=>{
@@ -51,5 +51,33 @@ with sync_playwright() as pw:
     p.locator("#close").click()
     p.locator("[aria-label=Vollbild]").click()
     assert not p.locator("#screen").is_visible()
+    p.evaluate("""() => {
+      const states = card.h.states;
+      states['binary_sensor.test_online'].attributes = {
+        autodarts_board:'board',board_title:'Dart',
+        fields:states['binary_sensor.test_playing'].attributes.fields
+      };
+      card.hass = card.h;
+    }""")
+    assert p.evaluate("card.board === 'board' && card.options.length === 1")
+    p.evaluate("""() => {
+      card.hass = {states: {
+        'binary_sensor.offline': {state:'off', attributes:{
+          autodarts_board:'second',board_title:'Garten',fields:{online:'binary_sensor.offline'}
+        }}
+      }, user:{is_admin:false}};
+    }""")
+    assert p.evaluate("card.board === 'second'")
+    assert p.locator("#editor").is_hidden()
+    p.evaluate("""() => {
+      card.h.states.other = {state:'off',attributes:{autodarts_board:'third',board_title:'Keller'}};
+      card.hass = card.h;
+    }""")
+    p.get_by_text("Keller", exact=True).click()
+    assert p.evaluate("card.board === 'third'")
+    p.locator("[aria-label=Einstellungen]").click()
+    p.get_by_text("Board wechseln").click()
+    p.get_by_text("Garten", exact=True).click()
+    assert p.evaluate("card.board === 'second'")
     assert not errors, errors
     print("Panel OK")

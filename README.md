@@ -24,6 +24,7 @@ Die Chrome-Erweiterung liest die Partie auf [play.autodarts.com](https://play.au
 | --- | --- | --- |
 | Home-Assistant-Integration | Home Assistant ab 2025.6 | [Aktuelles Release](https://github.com/SmartHomeBastler/Autodarts-Live/releases/latest) |
 | Chrome-Erweiterung | Dart-PC mit Google Chrome | [Chrome 0.3.2 als ZIP](https://github.com/SmartHomeBastler/Autodarts-Live/raw/refs/heads/main/Autodarts-Chrome/Autodarts-Live-Chrome-0.3.2.zip) |
+| Live-Panel · integriert | Home Assistant | [Automatisch in der Seitenleiste](#dashboard) |
 | Dashboard-Karte · optional | Home Assistant mit Button Card | [YAML 1.5.3 öffnen](dashboard/Autodarts-Live.yaml) |
 
 ## Installation
@@ -77,26 +78,15 @@ Füge die Adresse oben in HACS unter **Benutzerdefinierte Repositories** als **I
 
 ## Dashboard
 
-### Panel 1.3.0 mit Lichtsteuerung · Integration 2.2.0
+### Automatisches Seitenleisten-Panel ab 2.2.1
 
-Erstelle vor dem Update ein Backup. Behalte deinen Integrationseintrag, die Webhook-Adresse und Chrome 0.3.2. Für die manuelle Aktualisierung kannst du [main herunterladen](https://github.com/SmartHomeBastler/Autodarts-Live/archive/refs/heads/main.zip). Ersetze den Ordner `custom_components/autodarts_live` und starte Home Assistant neu.
+Sobald du das erste Board eingerichtet hast, findest du **Autodarts Live** in der Seitenleiste unter `/autodarts-live`. Bei einem Update starte Home Assistant neu und lade die Oberfläche einmal vollständig neu. Dein Integrationseintrag, die Webhook-Adresse und Chrome 0.3.2 bleiben erhalten.
 
-1. Kopiere [shb-autodarts-live.js](dashboard/shb-autodarts-live.js) nach `/config/www/`.
-2. Öffne **Einstellungen → Dashboards → ⋮ → Ressourcen**. Ändere die vorhandene Modul-URL auf `/local/shb-autodarts-live.js?v=1.3.0` oder füge sie einmal als JavaScript-Modul hinzu. Entferne doppelte Registrierungen derselben Karte.
-3. Bestehende Panel-Dashboards können ihre YAML behalten. Für die automatische Boardauswahl verwende [autodarts-live.yaml](dashboard/autodarts-live.yaml) unter `/config/`. Die Integration ordnet die Entitäten anhand des Eintrags zu. Bei mehreren Boards wählst du eines aus oder setzt `board` auf die gewünschte Eintrags-ID. Für einen neuen Seitenleisteneintrag ergänze die folgende Konfiguration in der bestehenden Lovelace-Konfiguration und starte Home Assistant neu.
+- **Ein Board** wird automatisch über den Integrationseintrag zugeordnet. Du brauchst keine Entitätsnamen, YAML-Datei, zusätzliche Ressource oder Button Card.
+- **Mehrere Boards** teilen sich einen Seitenleisteneintrag. Wähle dein Board aus. Der Browser merkt sich die Auswahl, sofern lokaler Speicher verfügbar ist. Über **Zahnrad → Board wechseln** kannst du umschalten.
+- **Bisheriges manuelles Dashboard** · Ist `/autodarts-live` belegt, verwendet das Panel `/shb-autodarts-live`. Für den Wechsel zur Standardadresse deaktiviere nur den bisherigen Dashboard-Eintrag unter `lovelace.dashboards` und starte Home Assistant neu. Entferne die alte Ressource `/local/shb-autodarts-live.js` nur, wenn keine andere Karte sie nutzt. Gesicherte Dateien können umbenannt bleiben.
 
-```yaml
-lovelace:
-  dashboards:
-    autodarts-live:
-      mode: yaml
-      title: Autodarts
-      icon: mdi:bullseye-arrow
-      show_in_sidebar: true
-      filename: autodarts-live.yaml
-```
-
-Lade das Dashboard neu. Das Vollbildsymbol öffnet das Panel über der Home-Assistant-Oberfläche im aktuellen Tab. Die Autodarts-Leiste bleibt zum Schließen sichtbar. Android-Systemleisten bleiben unter Kontrolle des Browsers. Gotcha verwendet die X01-Ansicht und zeigt die erreichten Punkte und das Ziel. Bei gleichem Punktestand und Rücksetzung auf null blinkt das betroffene Feld. Killer richtet sich nach Leben und Ausscheidungsstatus.
+Das Vollbildsymbol öffnet das Panel über der Home-Assistant-Oberfläche im aktuellen Tab. Die Autodarts-Leiste bleibt zum Schließen sichtbar. Android-Systemleisten bleiben unter Kontrolle des Browsers. Gotcha verwendet die X01-Ansicht und zeigt die erreichten Punkte und das Ziel. Bei gleichem Punktestand und Rücksetzung auf null blinkt das betroffene Feld. Killer richtet sich nach Leben und Ausscheidungsstatus.
 
 **Zahnrad → Lichtsteuerung → Neuer Lichteffekt** ist für Administratoren sichtbar. Wähle Ereignis, Effekt, Helligkeit, Dauer, Abschluss und Lampen. Testen schaltet echte Lampen mit dem gewählten Abschluss. Beginne mit einer Raumlampe, Farbe und „Zurück wie vorher“. Schnelle Lichtwechsel sind optional. Prüfe bei der Scheibenbeleuchtung die Kameraerkennung. Die Regeln laufen pro Board in Home Assistant, auch bei geschlossenem Dashboard. Ohne Regeln schaltet die Integration kein Licht.
 
@@ -163,7 +153,8 @@ Die Ereignisse enthalten `entry_id`, `match_id`, `turn_id`, `mode`, `leg`, `set`
 
 - **Home Assistant** · Erstelle vor dem Update ein Backup. Installiere Updates über den **Marketplace**. Bei manueller Installation ersetze nur `custom_components/autodarts_live` und starte Home Assistant neu. Bei Bedarf findest du hier [Version 1.0.0](https://github.com/SmartHomeBastler/Autodarts-Live/releases/tag/v1.0.0).
 - **Chrome** · Ersetze die Dateien im bisherigen Erweiterungsordner. Lade zuerst die Erweiterung unter `chrome://extensions` und danach die Spielseite neu. [Details zum Chrome-Update](Autodarts-Chrome/Anleitung.md)
-- **Dashboard** · Ersetze den YAML-Code manuell und übernimm deine bisherigen Einstellungen. Ein Update der Integration ändert die Karte nicht.
+- **Live-Panel** · Wird mit der Integration aktualisiert.
+- **Optionale Button Card** · Ersetze den YAML-Code manuell und übernimm deine bisherigen Einstellungen. Ein Update der Integration ändert die Karte nicht.
 
 ## Hilfe
 

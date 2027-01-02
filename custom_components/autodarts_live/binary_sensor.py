@@ -5,6 +5,11 @@ from . import Field
 class Flag(Field,BinarySensorEntity):
     @property
     def extra_state_attributes(self):
+        # Remains available before the first webhook and during disconnects.
+        if self.key == "online":
+            return {"autodarts_board": self.board.entry.entry_id,
+                    "board_title": self.board.entry.title,
+                    "fields": {k: v.entity_id for k, v in self.board.fields.items()}}
         if self.key == "playing":
             return {"autodarts_entry": self.board.entry.entry_id,
                     "board_title": self.board.entry.title,
