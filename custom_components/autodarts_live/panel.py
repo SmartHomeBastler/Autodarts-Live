@@ -47,7 +47,7 @@ async def async_add(hass, entry_id):
                 webcomponent_name="shb-autodarts-live-panel",
                 sidebar_title="Autodarts Live",
                 sidebar_icon="mdi:bullseye-arrow",
-                module_url=f"{_URL}?v=2.2.1",
+                module_url=f"{_URL}?v=2.3.1",
                 embed_iframe=False,
                 require_admin=False,
             )

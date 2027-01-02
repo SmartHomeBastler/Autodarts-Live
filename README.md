@@ -9,14 +9,17 @@
 <p align="center">
   <a href="#installation"><b>Installation</b></a> ·
   <a href="#dashboard"><b>Dashboard</b></a> ·
+  <a href="#lichtsteuerung"><b>Lichtsteuerung</b></a> ·
   <a href="#automationen"><b>Automationen</b></a> ·
   <a href="#updates"><b>Updates</b></a> ·
   <a href="#hilfe"><b>Hilfe</b></a>
 </p>
 
+<img src="custom_components/autodarts_live/brand/icon.png" align="right" width="100" alt="Autodarts Live">
+
 # Autodarts Live für Home Assistant
 
-Noch **170 Rest** und du stehst am Oche? Auf dem Dashboard siehst du, wer dran ist, welche Pfeile schon stecken und welchen Checkout Autodarts vorschlägt. Beim Matchgewinn kann Home Assistant zum Beispiel das Licht in der Farbe des Siegers einschalten.
+Noch **170 Rest** und du stehst am Oche? Auf dem Dashboard siehst du, wer dran ist, welche Pfeile schon stecken und welchen Checkout Autodarts vorschlägt. Bei einem Bust kann dein Dartring kurz rot blinken. Und wenn du die 170 ausmachst, feiert das ganze Zimmer mit.
 
 Die Chrome-Erweiterung liest die Partie auf [play.autodarts.com](https://play.autodarts.com/) mit und sendet ausgewählte Spielwerte per Webhook an Home Assistant im Heimnetz. **Du brauchst keinen MQTT-Broker und keinen zusätzlichen Dienst auf dem Dart-PC.**
 
@@ -88,13 +91,6 @@ Sobald du das erste Board eingerichtet hast, findest du **Autodarts Live** in de
 
 Das Vollbildsymbol öffnet das Panel über der Home-Assistant-Oberfläche im aktuellen Tab. Die Autodarts-Leiste bleibt zum Schließen sichtbar. Android-Systemleisten bleiben unter Kontrolle des Browsers. Gotcha verwendet die X01-Ansicht und zeigt die erreichten Punkte und das Ziel. Bei gleichem Punktestand und Rücksetzung auf null blinkt das betroffene Feld. Killer richtet sich nach Leben und Ausscheidungsstatus.
 
-**Zahnrad → Lichtsteuerung → Neuer Lichteffekt** ist für Administratoren sichtbar. Wähle Ereignis, Effekt, Helligkeit, Dauer, Abschluss und Lampen. Testen schaltet echte Lampen mit dem gewählten Abschluss. Beginne mit einer Raumlampe, Farbe und „Zurück wie vorher“. Schnelle Lichtwechsel sind optional. Prüfe bei der Scheibenbeleuchtung die Kameraerkennung. Die Regeln laufen pro Board in Home Assistant, auch bei geschlossenem Dashboard. Ohne Regeln schaltet die Integration kein Licht.
-
-- Bei mehreren Regeln für dieselbe Lampe haben besondere Finishes und Siege Vorrang vor Punktzahlen und einzelnen Treffern. Bei Gleichstand gewinnt die erste Regel. Vermeide überlappende Lichtgruppen und Einzelgeräte.
-- Lauflicht und Welle verteilen sich in Auswahlreihenfolge auf Lampen. Für einzelne LED-Segmente verwende native Lampeneffekte oder eine WLED-Preset-Entität am selben Gerät. Farb- und Helligkeitsfunktionen hängen vom Gerät ab. „So bleiben“ hält den letzten Zustand. Eine Wiederherstellung ist nur für von Home Assistant erfasste Zustände möglich.
-- Unter Entwicklerwerkzeuge kannst du `autodarts_live_cue` beobachten. Die Erkennung vergleicht aufeinanderfolgende Webhook-Meldungen. Fehlende Zwischenstände und Wurfkorrekturen können zu fehlenden oder abweichenden Ereignissen führen. Nine Marks zählt drei Triple auf Cricket-Zielfeldern. Neun-Darter setzt 501, Checkout in Runde drei und drei Pfeile der letzten Aufnahme voraus. Turniersieg und Hole-in-One fehlen im Datenstrom der sechs Spielvarianten.
-- Lokale Tests mit simulierten Geräten laufen über `python tests/lights.py` (voluptuous) und `python tests/panel.py` (Playwright und Chromium). Echte Leuchten und Fully Kiosk bitte am Gerät prüfen.
-
 ### Alternative mit Button Card
 
 
@@ -124,6 +120,37 @@ variables:
 - **navigation** legt fest, wohin dich ein Tipp auf das Autodarts-Logo führt.
 - **winner_seconds** bestimmt, wie lange die Gewinneranimation läuft.
 
+## Lichtsteuerung
+
+Über **Zahnrad → Lichtsteuerung → Neuer Lichteffekt** legst du als Administrator für jedes Board eigene Regeln an. Home Assistant führt sie auch bei geschlossenem Panel aus. Andere Spieler lösen die Effekte im Spiel aus, können die Regeln aber weder ändern noch testen.
+
+### Drei Ideen für dein Dartzimmer
+
+| Spiel | Ereignis | Effekt |
+| --- | --- | --- |
+| X01 | Bust | Dartring kurz rot blinken lassen |
+| X01 und Gotcha | Benutzerdefinierte Punktzahl von 100 bis 139 | Raumlicht grün pulsieren lassen |
+| Killer | Killer erreicht | Drei Sekunden zwischen Grün und Türkis wechseln |
+
+1. Wähle **Alle** oder einzelne Spielvarianten und ein Ereignis.
+2. Wähle die Lampen und einen der 18 Effekte. Passe je nach Effekt Farbe, Helligkeit und Dauer an. **Blinken** und **Zwei Farben** haben ein festes Tempo.
+3. Entscheide, was danach passieren soll. Du kannst **Zurück wie vorher**, **So bleiben** oder **Ausschalten** wählen.
+4. Teste die Regel und speichere sie. **Testen schaltet echte Lampen.** Beginne mit einer Raumlampe und „Zurück wie vorher“. Prüfe bei der Scheibenbeleuchtung anschließend die Kameraerkennung.
+
+### Punktregeln für X01 und Gotcha
+
+**26 Punkte** zählt jede Kombination, die genau 26 ergibt. Bei **Benutzerdefinierte Punktzahl** kannst du einen exakten Wert, eine Ober- oder Untergrenze oder einen Bereich zwischen 0 und 180 festlegen. Bei einem Bereich zählen beide Grenzen mit. Die Regeln werten die Summe nach dem dritten Pfeil aus. Ein Bust löst keine Punktregel aus.
+
+<details>
+<summary><b>Prioritäten, WLED und Ereignisse</b></summary>
+
+- Treffen im selben Spielstand mehrere Regeln auf dieselbe Lampe zu, haben besondere Finishes und Siege Vorrang vor Punktzahlen und einzelnen Treffern. Bei Gleichstand gewinnt die erste Regel. Solange ein Effekt läuft, ignoriert diese Lampe weitere Auslöser bis zum Abschluss. Vermeide überlappende Lichtgruppen und Einzelgeräte.
+- Lauflicht und Welle verteilen sich in Auswahlreihenfolge auf Lampen. Für einzelne LED-Segmente verwende native Lampeneffekte oder eine WLED-Preset-Entität am selben Gerät. Farb- und Helligkeitsfunktionen hängen vom Gerät ab. „So bleiben“ hält den letzten Zustand. Eine Wiederherstellung ist nur für von Home Assistant erfasste Zustände möglich.
+- Unter Entwicklerwerkzeuge kannst du `autodarts_live_cue` beobachten. Die Erkennung vergleicht aufeinanderfolgende Webhook-Meldungen. Fehlende Zwischenstände und Wurfkorrekturen können zu fehlenden oder abweichenden Ereignissen führen. Nine Marks zählt drei Triple auf Cricket-Zielfeldern. Neun-Darter setzt 501, Checkout in Runde drei und drei Pfeile der letzten Aufnahme voraus. Turniersieg und Hole-in-One fehlen im Datenstrom der sechs Spielvarianten.
+- Lokale Tests mit simulierten Geräten laufen über `python tests/lights.py` (voluptuous) und `python tests/panel.py` (Playwright und Chromium). Echte Leuchten und Fully Kiosk bitte am Gerät prüfen.
+
+</details>
+
 ## Automationen
 
 Unter **Entwicklerwerkzeuge → Ereignisse** kannst du die Ereignisse während einer Partie beobachten.
@@ -148,6 +175,8 @@ Die Ereignisse enthalten `entry_id`, `match_id`, `turn_id`, `mode`, `leg`, `set`
 </details>
 
 ## Updates
+
+**Neu in 2.3.1** · Autodarts Live hat ein eigenes Icon. Die [Lichtsteuerung](#lichtsteuerung) unterstützt mehrere Spielvarianten pro Regel, 26 Punkte und eigene Punktbereiche. Für dieses Update kannst du Chrome 0.3.2 und die bisherige Webhook-Adresse weiterverwenden.
 
 **Wenn du bereits spielst, behalte den Integrationseintrag und den Chrome-Ordner.** So kannst du deine Webhook-Adresse weiterverwenden.
 

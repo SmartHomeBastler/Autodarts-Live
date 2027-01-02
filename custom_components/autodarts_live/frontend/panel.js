@@ -89,6 +89,8 @@ dialog::backdrop{background:#010512df}
 #screen{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;inset:0;padding:0;border:none;border-radius:0;background:#030611}
 #screen[open]{display:grid;align-content:safe center;justify-content:center;grid-template-columns:min(100vw,142vh);overflow:auto}
 #lights{width:min(580px,97vw);max-height:94vh;padding:18px;text-align:left;font:600 14px/1.6 Arial;color:#c5cfdf}
+#lights [hidden]{display:none!important}
+#lights .modes{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
 #lights h2{margin:0 0 12px;color:white;font-size:19px}
 #lights :is(button,input,select){accent-color:var(--accent);border:1px solid #ffffff25;background:#202c42;color:white;padding:8px;border-radius:10px;font-size:14px;min-height:38px;box-sizing:border-box}
 #lights :is(select,input[type=search]){width:100%;display:block;margin:4px 0 12px}
@@ -344,6 +346,8 @@ dialog::backdrop{background:#010512df}
       centre: "Bullseye 50",
       miss: "Fehlwurf",
       bust: "Bust",
+      twentysix: "26 Punkte",
+      points: "Benutzerdefinierte Punktzahl",
       score: "Aufnahme genau",
       minimum: "Aufnahme ab",
       same: "Dreimal dasselbe Feld",
@@ -368,6 +372,15 @@ dialog::backdrop{background:#010512df}
       Object.entries(o)
         .map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`)
         .join("");
+    const variants = ["X01","Gotcha","Cricket","Killer","Shanghai","Bermuda"];
+    const ops = {eq:"Genau (=)",gt:"Größer als (>)",ge:"Mindestens (≥)",lt:"Kleiner als (<)",le:"Höchstens (≤)",between:"Zwischen (inklusive)"};
+    const restricted = r => ["twentysix","points"].includes(r.event);
+    const summary = r => {
+      const mode = r.modes?.length ? r.modes.join(", ") : restricted(r) ? "X01, Gotcha" : "Alle";
+      const what = r.event === "points" ? ops[r.op || "eq"] + " " + r.value + (r.op === "between" ? " bis " + r.upper : "")
+        : events[r.event] + (["score","minimum"].includes(r.event) ? " " + r.value : "");
+      return mode + " · " + what;
+    };
     let rules;
     const error = (e) => {
       const p = q("output") || d.appendChild(document.createElement("output"));
@@ -387,7 +400,7 @@ dialog::backdrop{background:#010512df}
         rules
           .map(
             (r, i) =>
-              `<div class="rule"><button data-edit="${i}">${esc(events[r.event])} ${["score", "minimum"].includes(r.event) ? r.value : ""} · ${esc(fx[r.fx])} (${r.lights.length})</button><button data-toggle="${i}">${r.enabled ? "Aktiv" : "Aus"}</button><button data-del="${i}">Löschen</button></div>`,
+              `<div class="rule"><button data-edit="${i}">${esc(summary(r))} · ${esc(fx[r.fx])} (${r.lights.length})</button><button data-toggle="${i}">${r.enabled ? "Aktiv" : "Aus"}</button><button data-del="${i}">Löschen</button></div>`,
           )
           .join("") +
         '<output></output><div class="bar"><button id="close">Schließen</button><button class="hot" id="add">+ Neuer Lichteffekt</button></div>';
@@ -419,6 +432,9 @@ dialog::backdrop{background:#010512df}
           preset: "",
         },
       );
+      r.modes ??= [];
+      r.op ??= "eq";
+      r.upper ??= 180;
       const all = Object.values(this.h.states),
         lamps = all
           .filter((x) => x.entity_id.startsWith("light."))
@@ -429,8 +445,11 @@ dialog::backdrop{background:#010512df}
           (/preset/i.test(x.entity_id) ||
             this.h.entities?.[x.entity_id]?.translation_key === "preset"),
       );
-      d.innerHTML = `<h2>${rules[i] ? "Lichteffekt bearbeiten" : "Neuer Lichteffekt"}</h2>Ereignis<select id="event">${opts(events)}${[0, 100, 120, 140, 170, 180].map((v) => '<option value="p' + v + '">' + v + " Punkte</option>").join("")}</select>
+      d.innerHTML = `<h2>${rules[i] ? "Lichteffekt bearbeiten" : "Neuer Lichteffekt"}</h2>Spielvarianten<div class="modes"></div>
+   Ereignis<select id="event">${opts(events)}${[0, 100, 120, 140, 170, 180].map((v) => '<option value="p' + v + '">' + v + " Punkte (genau)</option>").join("")}</select>
+   <select aria-label="Vergleich" id="op">${opts(ops)}</select>
    <div id="val">Wert <input type="number" min="0" max="180" value="${r.value}"> <small></small></div>
+   <div id="upper">Bis einschließlich <input type="number" min="0" max="180" value="${r.upper}"></div>
    Effekt<div class="effects">${Object.entries(fx)
      .map(
        ([v, t], j) =>
@@ -457,13 +476,39 @@ dialog::backdrop{background:#010512df}
         if (options?.includes(r.option)) q("#option").value = r.option;
         r.option = ["preset", "lamp"].includes(r.fx) ? q("#option").value : "";
       };
+      const renderModes = () => {
+        const limited = restricted(r);
+        const available = limited ? variants.slice(0,2) : variants;
+        if (limited && !r.modes.length) r.modes = [...available];
+        q(".modes").innerHTML = (limited ? [] : ["Alle"]).concat(variants).map(m =>
+          '<label><input type="checkbox" value="' + m + '" ' +
+          ((m === "Alle" ? !r.modes.length : r.modes.includes(m)) ? "checked " : "") +
+          (limited && !available.includes(m) ? "disabled" : "") + '>' + m + '</label>').join("");
+        for (const opt of q("#event").options) {
+          if (["points","twentysix"].includes(opt.value)) {
+            opt.disabled = opt.hidden = r.modes.some(m => !variants.slice(0,2).includes(m));
+          }
+        }
+      };
+      q(".modes").onchange = e => {
+        r.modes = e.target.value === "Alle" ? [] :
+          Array.from(d.querySelectorAll(".modes input:checked"), x => x.value).filter(x => x !== "Alle");
+        if (restricted(r) && !r.modes.length) r.modes = [e.target.value];
+        renderModes();
+      };
+      q("#op").value = r.op;
+      q("#op").onchange = () => { r.op = q("#op").value; update(); };
+      q("#upper input").oninput = e => r.upper = e.target.valueAsNumber;
       const update = () => {
+        renderModes();
+        q("#op").hidden = r.event !== "points";
+        q("#upper").hidden = r.event !== "points" || r.op !== "between";
         q("#val").hidden =
-          !["single", "double", "triple", "score", "minimum"].includes(
+          !["single", "double", "triple", "score", "minimum", "points"].includes(
             r.event,
-          ) || q("#event").value.startsWith("p");
+          ) || /^p[0-9]+$/.test(q("#event").value);
         q("#val input").value = r.value;
-        q("small").textContent = ["single", "double", "triple"].includes(
+        q("#val small").textContent = ["single", "double", "triple"].includes(
           r.event,
         )
           ? "0 = alle Felder, sonst 1–20"
@@ -475,7 +520,7 @@ dialog::backdrop{background:#010512df}
           "flash",
           "blink",
         ].includes(r.fx);
-        q("#speed").hidden = ["lamp", "preset", "color", "strobe"].includes(
+        q("#speed").hidden = ["lamp", "preset", "color", "strobe", "blink", "two"].includes(
           r.fx,
         );
         q("#preset").hidden = r.fx !== "preset";
@@ -509,8 +554,8 @@ dialog::backdrop{background:#010512df}
       q("#after").value = r.after;
       q("#event").onchange = (e) => {
         let v = e.target.value;
-        r.event = v.startsWith("p") ? "score" : v;
-        r.value = v.startsWith("p") ? +v.slice(1) : 0;
+        r.event = /^p[0-9]+$/.test(v) ? "score" : v;
+        r.value = /^p[0-9]+$/.test(v) ? +v.slice(1) : v === "twentysix" ? 26 : 0;
         update();
       };
       q("#val input").oninput = (e) => (r.value = +e.target.value);
@@ -566,12 +611,28 @@ dialog::backdrop{background:#010512df}
         update();
       };
       q("#cancel").onclick = list;
+      const valid = () => {
+        for (const id of ["#val", "#upper"]) {
+          if (!q(id).hidden) {
+            const field = q(id+" input");
+            field.required = true;
+            if (!field.reportValidity()) return false;
+          }
+        }
+        if (!q("#upper").hidden && r.upper < r.value) {
+          error("Die Obergrenze muss mindestens dem ersten Wert entsprechen.");
+          return false;
+        }
+        return true;
+      };
       q("#save").onclick = () => {
+        if (!valid()) return;
         const a = rules.slice();
         a[i] = r;
         save(a);
       };
       q("#test").onclick = async () => {
+        if (!valid()) return;
         try {
           await call("test", [r]);
           if (q("output")) q("output").textContent = "Test gestartet";

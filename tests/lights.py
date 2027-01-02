@@ -24,7 +24,17 @@ sys.modules["homeassistant.components"].websocket_api = NS(
     require_admin=lambda f: f,
     async_response=lambda f: f,
 )
-from ad.lighting import Engine, validate, FX, frame, detect
+from ad.lighting import Engine, validate, FX, frame, detect, matches
+
+rule26 = {"event": "twentysix"}
+assert matches(rule26, "score", 26, "Gotcha")
+assert not matches(rule26, "score", 26, "Cricket")
+assert not matches(rule26, "minimum", 26, "X01")
+assert not matches(rule26, "score", 25, "X01")
+interval = {"event": "points", "op": "between", "value": 100, "upper": 139, "modes": ["X01"]}
+assert not matches(interval, "score", 120, "Gotcha")
+assert [n for n in range(181) if matches(interval, "score", n, "X01")] == list(range(100, 140))
+
 
 
 def snapshot(points, hit):
