@@ -17,9 +17,13 @@ from .cues import detect, EVENTS
 KEY = "autodarts_live_lighting"
 LOG = logging.getLogger(__name__)
 FX = "color blink flash pulse heart strobe fade two rainbow wave confetti chase sparkle police fire storm lamp preset".split()
+MODES = ("X01", "Gotcha", "Cricket", "Killer", "Shanghai", "Bermuda")
 RULE = vol.Schema(
     {
-        "event": vol.In(EVENTS),
+        "event": vol.In([*EVENTS, "points", "twentysix"]),
+        vol.Optional("modes"): vol.All([vol.In(MODES)], vol.Length(max=6)),
+        vol.Optional("op"): vol.In(["eq", "gt", "ge", "lt", "le", "between"]),
+        vol.Optional("upper"): vol.All(int, vol.Range(0, 180)),
         "fx": vol.In(FX),
         "enabled": bool,
         "value": vol.All(int, vol.Range(0, 180)),
@@ -36,6 +40,24 @@ RULE = vol.Schema(
     },
     required=True,
 )
+
+
+def matches(rule, event, val, mode):
+    if rule.get("modes") and mode not in rule["modes"]:
+        return False
+    kind = rule["event"]
+    if kind not in ("points", "twentysix"):
+        return kind == event
+    if event != "score" or mode not in ("X01", "Gotcha") or val is None:
+        return False
+    if kind == "twentysix":
+        return val == 26
+    v = rule["value"]
+    return {
+        "eq": val == v, "gt": val > v, "ge": val >= v,
+        "lt": val < v, "le": val <= v,
+        "between": v <= val <= rule.get("upper", 180),
+    }[rule.get("op", "eq")]
 
 
 def frame(f, i, fraction, a, b, j, n):
@@ -126,10 +148,10 @@ class Engine:
         choices = {}
         for event, val, _ in cues:
             for rule in self.rules:
-                if not rule["enabled"] or rule["event"] != event:
+                if not rule["enabled"] or not matches(rule, event, val, d["mode"]):
                     continue
                 v = rule["value"]
-                if event == "minimum" and val < v or event == "score" and val != v:
+                if event == "minimum" and val < v or rule["event"] == "score" and val != v:
                     continue
                 if event in ("single", "triple", "double") and v and v != val:
                     continue
@@ -151,6 +173,14 @@ class Engine:
                     "marks": 480,
                     "bulls": 480,
                 }.get(event, 100)
+                if rule["event"] == "points":
+                    op = rule.get("op", "eq")
+                    if op in ("gt", "ge"):
+                        rank = 200 + v + int(op == "gt")
+                    elif op in ("lt", "le"):
+                        rank = 380 - v + int(op == "lt")
+                    elif op == "between":
+                        rank = 390
                 for light in rule["lights"]:
                     if light not in choices or rank > choices[light][0]:
                         choices[light] = (rank, rule)
@@ -158,12 +188,9 @@ class Engine:
             self.start(light, rule, rank)
 
     def start(self, light, r, rank):
-        previous = self.jobs.get(light)
-        if previous:
-            owner, running, priority = previous
-            if owner is not self or priority >= rank:
-                return False
-            running.cancel()
+        # One owner until restoration finishes. Never snapshot an effect frame.
+        if light in self.jobs:
+            return False
         state = self.hass.states.get(light)
         if r["fx"] == "preset":
             try:
@@ -174,9 +201,7 @@ class Engine:
             return False
 
         async def run():
-            if previous:
-                await asyncio.gather(running, return_exceptions=True)
-            await self.play(self.hass.states.get(light) or state, r)
+            await self.play(state, r)
 
         task = self.hass.async_create_background_task(run(), "Autodarts " + light)
         self.jobs[light] = (self, task, rank)
@@ -214,6 +239,7 @@ class Engine:
 
         prev = None
         failed = True
+        start = time.monotonic()
         try:
             if f == "preset":
                 prev = self.hass.states.get(r["preset"])
@@ -223,7 +249,6 @@ class Engine:
                     {"entity_id": r["preset"], "option": r["option"]},
                     blocking=True,
                 )
-            start = time.monotonic()
             i = 0
             while (elapsed := time.monotonic() - start) < r["duration"]:
                 color, level = frame(
@@ -242,7 +267,8 @@ class Engine:
                     await send(bool(round(level * r["brightness"])), **data)
                 i += 1
                 left = max(0, r["duration"] - (time.monotonic() - start))
-                delay = 0.25 if f == "strobe" else 1.25 / r["speed"]
+                speed = 2 if f in ("blink", "two") else r["speed"]
+                delay = 0.25 if f == "strobe" else 1.25 / speed
                 await asyncio.sleep(
                     left
                     if f in ("color", "lamp", "preset") or f == "flash" and i > 1
@@ -264,6 +290,11 @@ class Engine:
 
 def validate(hass, r):
     r = RULE(r)
+    if r["event"] == "points" and r.get("op") == "between":
+        if r.get("upper", -1) < r["value"]:
+            raise ValueError("Die Obergrenze muss mindestens dem ersten Wert entsprechen.")
+    if r["event"] in ("points", "twentysix") and set(r.get("modes", [])) - {"X01", "Gotcha"}:
+        raise ValueError("Für Punkte bitte X01 oder Gotcha wählen.")
     if r["event"] in ("single", "triple", "double") and r["value"] > 20:
         raise ValueError("Bitte ein Feld von 1 bis 20 oder 0 für alle wählen.")
     if r["fx"] == "chase" and len(set(r["lights"])) < 2:
