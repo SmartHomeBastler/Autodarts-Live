@@ -77,6 +77,37 @@ Füge die Adresse oben in HACS unter **Benutzerdefinierte Repositories** als **I
 
 ## Dashboard
 
+### Panel 1.3.0 mit Lichtsteuerung · Integration 2.2.0
+
+Erstelle vor dem Update ein Backup. Behalte deinen Integrationseintrag, die Webhook-Adresse und Chrome 0.3.2. Für die manuelle Aktualisierung kannst du [main herunterladen](https://github.com/SmartHomeBastler/Autodarts-Live/archive/refs/heads/main.zip). Ersetze den Ordner `custom_components/autodarts_live` und starte Home Assistant neu.
+
+1. Kopiere [shb-autodarts-live.js](dashboard/shb-autodarts-live.js) nach `/config/www/`.
+2. Öffne **Einstellungen → Dashboards → ⋮ → Ressourcen**. Ändere die vorhandene Modul-URL auf `/local/shb-autodarts-live.js?v=1.3.0` oder füge sie einmal als JavaScript-Modul hinzu. Entferne doppelte Registrierungen derselben Karte.
+3. Bestehende Panel-Dashboards können ihre YAML behalten. Für die automatische Boardauswahl verwende [autodarts-live.yaml](dashboard/autodarts-live.yaml) unter `/config/`. Die Integration ordnet die Entitäten anhand des Eintrags zu. Bei mehreren Boards wählst du eines aus oder setzt `board` auf die gewünschte Eintrags-ID. Für einen neuen Seitenleisteneintrag ergänze die folgende Konfiguration in der bestehenden Lovelace-Konfiguration und starte Home Assistant neu.
+
+```yaml
+lovelace:
+  dashboards:
+    autodarts-live:
+      mode: yaml
+      title: Autodarts
+      icon: mdi:bullseye-arrow
+      show_in_sidebar: true
+      filename: autodarts-live.yaml
+```
+
+Lade das Dashboard neu. Das Vollbildsymbol öffnet das Panel über der Home-Assistant-Oberfläche im aktuellen Tab. Die Autodarts-Leiste bleibt zum Schließen sichtbar. Android-Systemleisten bleiben unter Kontrolle des Browsers. Gotcha verwendet die X01-Ansicht und zeigt die erreichten Punkte und das Ziel. Bei gleichem Punktestand und Rücksetzung auf null blinkt das betroffene Feld. Killer richtet sich nach Leben und Ausscheidungsstatus.
+
+**Zahnrad → Lichtsteuerung → Neuer Lichteffekt** ist für Administratoren sichtbar. Wähle Ereignis, Effekt, Helligkeit, Dauer, Abschluss und Lampen. Testen schaltet echte Lampen mit dem gewählten Abschluss. Beginne mit einer Raumlampe, Farbe und „Zurück wie vorher“. Schnelle Lichtwechsel sind optional. Prüfe bei der Scheibenbeleuchtung die Kameraerkennung. Die Regeln laufen pro Board in Home Assistant, auch bei geschlossenem Dashboard. Ohne Regeln schaltet die Integration kein Licht.
+
+- Bei mehreren Regeln für dieselbe Lampe haben besondere Finishes und Siege Vorrang vor Punktzahlen und einzelnen Treffern. Bei Gleichstand gewinnt die erste Regel. Vermeide überlappende Lichtgruppen und Einzelgeräte.
+- Lauflicht und Welle verteilen sich in Auswahlreihenfolge auf Lampen. Für einzelne LED-Segmente verwende native Lampeneffekte oder eine WLED-Preset-Entität am selben Gerät. Farb- und Helligkeitsfunktionen hängen vom Gerät ab. „So bleiben“ hält den letzten Zustand. Eine Wiederherstellung ist nur für von Home Assistant erfasste Zustände möglich.
+- Unter Entwicklerwerkzeuge kannst du `autodarts_live_cue` beobachten. Die Erkennung vergleicht aufeinanderfolgende Webhook-Meldungen. Fehlende Zwischenstände und Wurfkorrekturen können zu fehlenden oder abweichenden Ereignissen führen. Nine Marks zählt drei Triple auf Cricket-Zielfeldern. Neun-Darter setzt 501, Checkout in Runde drei und drei Pfeile der letzten Aufnahme voraus. Turniersieg und Hole-in-One fehlen im Datenstrom der sechs Spielvarianten.
+- Lokale Tests mit simulierten Geräten laufen über `python tests/lights.py` (voluptuous) und `python tests/panel.py` (Playwright und Chromium). Echte Leuchten und Fully Kiosk bitte am Gerät prüfen.
+
+### Alternative mit Button Card
+
+
 Die Karte wechselt mit dem Spiel automatisch die Ansicht. Für die Spielerübersicht empfiehlt sich die volle Breite der Ansicht.
 
 | Spiel | Was du auf der Karte siehst |

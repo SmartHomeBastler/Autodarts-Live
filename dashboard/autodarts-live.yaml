@@ -1,0 +1,7 @@
+title: Autodarts
+views:
+  - title: Live
+    path: live
+    type: panel
+    cards:
+      - type: custom:shb-autodarts-live

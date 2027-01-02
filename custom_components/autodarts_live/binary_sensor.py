@@ -4,6 +4,15 @@ from . import Field
 
 class Flag(Field,BinarySensorEntity):
     @property
+    def extra_state_attributes(self):
+        if self.key == "playing":
+            return {"autodarts_entry": self.board.entry.entry_id,
+                    "board_title": self.board.entry.title,
+                    "fields": {k: v.entity_id for k, v in self.board.fields.items()},
+                    "cue": self.board.data.get("cue")}
+        return None
+
+    @property
     def is_on(self):
         return self.board.online if self.key=="online" else self.board.data.get(self.key)
 
